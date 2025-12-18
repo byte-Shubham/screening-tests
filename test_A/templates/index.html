@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X-Ray Analysis System - Test A Compliant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header style="margin-bottom: 32px; margin-top: 32px;">
+            <h1 style="margin: 0 0 8px 0; font-size: 32px;">Upload Chest X-Ray Image</h1>
+            <p style="margin: 0; color: var(--color-text-secondary); font-size: 14px;">
+                Click to select or drag and drop (JPG, PNG, or DICOM)
+            </p>
+        </header>
+
+        <!-- UPLOAD AREA -->
+        <div id="uploadArea" style="
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--duration-normal) var(--ease-standard);
+            background: var(--color-surface);
+            margin-bottom: 32px;
+        ">
+            <input type="file" id="fileInput" style="display: none;" accept=".jpg,.jpeg,.png,.dcm">
+            <button id="selectFileBtn" class="btn btn--primary">
+                Select File
+            </button>
+        </div>
+
+        <!-- LOADING SPINNER -->
+        <div id="loadingSpinner" style="
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            margin-bottom: 32px;
+        ">
+            <div style="
+                display: inline-block;
+                width: 40px;
+                height: 40px;
+                border: 4px solid var(--color-border);
+                border-top-color: var(--color-primary);
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+            "></div>
+            <p style="margin-top: 16px; color: var(--color-text-secondary);">
+                Analyzing image... This may take a moment.
+            </p>
+        </div>
+
+        <!-- RESULTS SECTION (HIDDEN BY DEFAULT) -->
+        <div id="resultsSection" style="display: none;">
+            
+            <!-- FILE INFORMATION CARD -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card__header" style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 20px;">📄</span>
+                    <h2 style="margin: 0; font-size: 20px;">File Information</h2>
+                </div>
+                <div class="card__body">
+                    <p style="margin: 0; font-size: 14px;">
+                        <strong>Filename:</strong> 
+                        <span id="filename">-</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- PROCESSING TIMINGS CARD -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card__header" style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 20px;">⏱️</span>
+                    <h2 style="margin: 0; font-size: 20px;">Processing Timings</h2>
+                </div>
+                <div class="card__body">
+                    <p style="margin: 8px 0; font-size: 14px;">
+                        <strong>Preprocessing:</strong> 
+                        <span id="preprocessTime">-</span>
+                    </p>
+                    <p style="margin: 8px 0; font-size: 14px;">
+                        <strong>Inference:</strong> 
+                        <span id="inferenceTime">-</span>
+                    </p>
+                    <p style="margin: 8px 0; font-size: 14px;">
+                        <strong>Total:</strong> 
+                        <span id="totalTime">-</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- TOP PREDICTION CARD -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card__header" style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 20px;">🎯</span>
+                    <h2 style="margin: 0; font-size: 20px;">Top Prediction</h2>
+                </div>
+                <div class="card__body">
+                    <p style="margin: 8px 0; font-size: 14px;">
+                        <strong>Pathology:</strong> 
+                        <span id="topPathology">-</span>
+                    </p>
+                    <p style="margin: 8px 0; font-size: 14px;">
+                        <strong>Confidence:</strong> 
+                        <span id="topConfidence">-%</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- IMAGE VIEWER SECTION -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card__header" style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 20px;">🔍</span>
+                    <h2 style="margin: 0; font-size: 20px;">Original Image & Grad-CAM Heatmap (Side-by-Side)</h2>
+                </div>
+                <div class="card__body">
+                    <div class="image-viewer">
+                        <!-- ORIGINAL IMAGE COLUMN -->
+                        <div class="image-column">
+                            <h4>Original X-Ray</h4>
+                            <div class="image-container" style="text-align: center;">
+                                <img 
+                                    id="originalImageDisplay" 
+                                    class="result-image" 
+                                    alt="Original X-Ray"
+                                    src=""
+                                    style="
+                                        display: block;
+                                        width: 100%;
+                                        height: auto;
+                                        max-width: 400px;
+                                        border: 2px solid var(--color-primary);
+                                        border-radius: var(--radius-md);
+                                        box-shadow: var(--shadow-md);
+                                    "
+                                >
+                            </div>
+                        </div>
+
+                        <!-- HEATMAP COLUMN -->
+                        <div class="image-column">
+                            <h4>Grad-CAM Heatmap</h4>
+                            <div class="image-container" style="text-align: center;">
+                                <img 
+                                    id="heatmapImageDisplay" 
+                                    class="result-image" 
+                                    alt="Grad-CAM Heatmap"
+                                    src=""
+                                    style="
+                                        display: none;
+                                        width: 100%;
+                                        height: auto;
+                                        max-width: 400px;
+                                        border: 2px solid var(--color-primary);
+                                        border-radius: var(--radius-md);
+                                        box-shadow: var(--shadow-md);
+                                    "
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PREDICTIONS TABLE CARD -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card__header" style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 20px;">📊</span>
+                    <h2 style="margin: 0; font-size: 20px;">Model Predictions - All Pathologies</h2>
+                </div>
+                <div class="card__body">
+                    <div class="predictions-table">
+                        <table id="predictionTable">
+                            <thead>
+                                <tr>
+                                    <th>Pathology</th>
+                                    <th>Probability</th>
+                                    <th>Percentage</th>
+                                    <th>Bar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPLOAD ANOTHER IMAGE BUTTON -->
+            <div style="text-align: center; margin-bottom: 32px;">
+                <button onclick="location.reload()" class="btn btn--secondary">
+                    Upload Another Image
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="
+        text-align: center;
+        padding: 20px;
+        color: var(--color-text-secondary);
+        font-size: 12px;
+        border-top: 1px solid var(--color-border);
+        margin-top: 40px;
+    ">
+        © 2025 X-Ray Analysis System. Test A Compliant | All rights reserved.
+    </footer>
+
+    <!-- STYLESHEET -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <!-- SPIN ANIMATION -->
+    <style>
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</body>
+</html>
