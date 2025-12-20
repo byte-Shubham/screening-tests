@@ -1,0 +1,11 @@
+MULTICOLLINEARITY CHECK REPORT
+======================================================================
+
+Dataset: Diabetes Prediction Dataset
+Records analyzed: 99089
+Threshold: Absolute correlation > 0.8
+Total features analyzed: 8
+
+ NO HIGH CORRELATIONS DETECTED
+All feature pairs have |correlation| <= 0.8
+Dataset is suitable for modeling without multicollinearity concerns.

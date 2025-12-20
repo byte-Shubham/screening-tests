@@ -1,0 +1,36 @@
+{
+  "correlations": [
+    {
+      "feature": "blood_glucose_level",
+      "correlation": 0.42075568199542
+    },
+    {
+      "feature": "HbA1c_level",
+      "correlation": 0.4019954889992817
+    },
+    {
+      "feature": "age",
+      "correlation": 0.25698620177688475
+    },
+    {
+      "feature": "bmi",
+      "correlation": 0.2127938810520472
+    },
+    {
+      "feature": "hypertension",
+      "correlation": 0.1971837430930427
+    },
+    {
+      "feature": "heart_disease",
+      "correlation": 0.17126464464469857
+    },
+    {
+      "feature": "smoking_history",
+      "correlation": 0.09197230338591911
+    },
+    {
+      "feature": "gender",
+      "correlation": 0.03824069080588542
+    }
+  ]
+}
